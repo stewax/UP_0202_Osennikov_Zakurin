@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="lucide-license.txt" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="..\TeacherHiring.Api\TeacherHiring.Api.csproj" />
+    <PackageReference Include="PdfPig" Version="0.1.11" />
+  </ItemGroup>
+</Project>
