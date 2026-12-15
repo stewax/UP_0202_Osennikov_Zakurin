@@ -1,0 +1,30 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34330.188
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TeacherHiring.Wpf", "TeacherHiring.Wpf\TeacherHiring.Wpf.csproj", "{7CA92F3A-E3D0-490E-B11D-466B3DCA6079}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TeacherHiring.Api", "TeacherHiring.Api\TeacherHiring.Api.csproj", "{08BE5FA6-2C8C-4B10-8838-11F37F25E570}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7CA92F3A-E3D0-490E-B11D-466B3DCA6079}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7CA92F3A-E3D0-490E-B11D-466B3DCA6079}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7CA92F3A-E3D0-490E-B11D-466B3DCA6079}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7CA92F3A-E3D0-490E-B11D-466B3DCA6079}.Release|Any CPU.Build.0 = Release|Any CPU
+		{08BE5FA6-2C8C-4B10-8838-11F37F25E570}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{08BE5FA6-2C8C-4B10-8838-11F37F25E570}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{08BE5FA6-2C8C-4B10-8838-11F37F25E570}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{08BE5FA6-2C8C-4B10-8838-11F37F25E570}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {AC129D3B-A557-4210-A82A-C12A5AA3CD5B}
+	EndGlobalSection
+EndGlobal
