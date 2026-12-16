@@ -12,8 +12,16 @@ using Microsoft.IdentityModel.Tokens;
 using TeacherHiring.Api.Data;
 using TeacherHiring.Api.Services;
 
-var application = await HiringServer.CreateAsync(new WebApplicationOptions { Args = args });
-await application.RunAsync();
+try
+{
+    var application = await HiringServer.CreateAsync(new WebApplicationOptions { Args = args });
+    await application.RunAsync();
+}
+catch (Exception ex)
+{
+    OperationLog.Api.Write("host.failure", error: ex);
+    throw;
+}
 
 public static class HiringServer
 {
@@ -114,6 +122,9 @@ public static class HiringServer
         });
 
         var app = builder.Build();
+        app.Lifetime.ApplicationStarted.Register(() => OperationLog.Api.Write("host.started"));
+        app.Lifetime.ApplicationStopped.Register(() => OperationLog.Api.Write("host.stopped"));
+        app.UseMiddleware<RequestLoggingMiddleware>();
 
         if (app.Environment.IsDevelopment())
         {
