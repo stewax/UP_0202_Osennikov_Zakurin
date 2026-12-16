@@ -13,6 +13,8 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Diagnostics;
+using TeacherHiring.Api.Services;
 
 namespace TeacherHiring.Wpf;
 
@@ -43,9 +45,40 @@ internal sealed class HiringClient(string url) : IDisposable
 
     public async Task<T> Send<T>(HttpMethod method, string path, object? body = null)
     {
-        using var request = new HttpRequestMessage(method, path);
-        if (body != null) request.Content = body as HttpContent ?? JsonContent.Create(body);
-        using var response = await http.SendAsync(request);
+        using var trace = new Activity("TeacherHiring.Client").Start();
+        var start = Stopwatch.GetTimestamp();
+        int? status = null;
+        Exception? failure = null;
+        try
+        {
+            using var request = new HttpRequestMessage(method, path);
+            if (body != null) request.Content = body as HttpContent ?? JsonContent.Create(body);
+            using var response = await http.SendAsync(request);
+            status = (int)response.StatusCode;
+            return await ReadResponse<T>(response, path);
+        }
+        catch (Exception ex)
+        {
+            if (status is null or < 400) failure = ex;
+            throw;
+        }
+        finally
+        {
+            // Only the resource group, without query parameters or identifiers.
+            var resource = path.Split(['/', '?'], 2, StringSplitOptions.None)[0];
+            var group = resource switch
+            {
+                "auth" or "employees" or "applications" or "vacancies" or "interviews" or "resumes" or
+                "integration" or "tests" or "testattempts" or "config" or "ai" => resource,
+                _ => "other"
+            };
+            OperationLog.Client.Write("request", group, method.Method, status,
+                (long)Stopwatch.GetElapsedTime(start).TotalMilliseconds, failure);
+        }
+    }
+
+    private static async Task<T> ReadResponse<T>(HttpResponseMessage response, string path)
+    {
         if (!response.IsSuccessStatusCode)
         {
             string? message = null;

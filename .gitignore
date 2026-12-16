@@ -364,3 +364,4 @@ FodyWeavers.xsd
 *.db*
 appsettings.Local.json
 *.log
+*.jsonl

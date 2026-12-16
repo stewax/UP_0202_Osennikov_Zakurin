@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using Microsoft.AspNetCore.Builder;
+using TeacherHiring.Api.Services;
 
 namespace TeacherHiring.Wpf;
 
@@ -11,6 +12,9 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        OperationLog.Client.Write("app.started");
+        DispatcherUnhandledException += (_, args) =>
+            OperationLog.Client.Write("app.unhandled", error: args.Exception);
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("ru-RU");
         CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("ru-RU");
         var window = new MainWindow();
@@ -25,9 +29,11 @@ public partial class App : System.Windows.Application
                 url = server.Urls.Single();
             }
             await window.ConnectAsync(url);
+            OperationLog.Client.Write(server == null ? "connected.remote" : "connected.local");
         }
         catch (Exception ex)
         {
+            OperationLog.Client.Write("startup.failure", error: ex);
             var message = ex is MySqlConnector.MySqlException
                 ? "Не удалось подключиться к MySQL. Проверьте запуск MySQL в OSPanel и настройки исходного проекта."
                 : ex.GetBaseException().Message;
@@ -51,6 +57,7 @@ public partial class App : System.Windows.Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        OperationLog.Client.Write("app.stopping");
         if (server != null)
         {
             Task.Run(async () =>
