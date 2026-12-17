@@ -1,6 +1,4 @@
 using System.Text;
-using System.Net.NetworkInformation;
-using System.Net.Sockets;
 using System.Net.Security;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -34,17 +32,10 @@ public static class HiringServer
         var builder = WebApplication.CreateBuilder(options);
         configure?.Invoke(builder.Configuration);
         var config = builder.Configuration;
-        if (config.GetValue<bool>("IncludeWifiHosts"))
-        {
-            var addresses = NetworkInterface.GetAllNetworkInterfaces()
-                .Where(adapter => adapter.OperationalStatus == OperationalStatus.Up &&
-                                  adapter.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
-                .SelectMany(adapter => adapter.GetIPProperties().UnicastAddresses)
-                .Where(entry => entry.Address.AddressFamily == AddressFamily.InterNetwork)
-                .Select(entry => entry.Address.ToString());
-            var hosts = (config["AllowedHosts"] ?? "localhost").Split(';', StringSplitOptions.RemoveEmptyEntries);
-            config["AllowedHosts"] = string.Join(';', hosts.Union(addresses));
-        }
+        var useLan = config.GetValue<bool?>("IncludeNetworkHosts") ??
+            config.GetValue<bool?>("IncludeWifiHosts") ??
+            (builder.Environment.IsDevelopment() && configure == null);
+        if (useLan) NetworkHosts.Register(builder.Services);
         var connection = DatabaseSetup.LoadSettings(config);
         var version = ServerVersion.AutoDetect(connection);
         builder.Services.AddHttpContextAccessor();
@@ -128,6 +119,8 @@ public static class HiringServer
 
         if (app.Environment.IsDevelopment())
         {
+            if (useLan)
+                app.Lifetime.ApplicationStarted.Register(() => NetworkHosts.ShowSwaggerLinks(app));
             app.UseSwagger();
             app.UseSwaggerUI();
         }
