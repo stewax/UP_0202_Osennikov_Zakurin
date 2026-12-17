@@ -14,7 +14,10 @@ using TeacherHiring.Api.Services;
 
 try
 {
-    var application = await HiringServer.CreateAsync(new WebApplicationOptions { Args = args });
+    var application = await HiringServer.CreateAsync(new WebApplicationOptions
+    {
+        Args = args, ContentRootPath = AppContext.BaseDirectory
+    });
     await application.RunAsync();
 }
 catch (Exception ex)
@@ -42,10 +45,7 @@ public static class HiringServer
             var hosts = (config["AllowedHosts"] ?? "localhost").Split(';', StringSplitOptions.RemoveEmptyEntries);
             config["AllowedHosts"] = string.Join(';', hosts.Union(addresses));
         }
-        DatabaseSetup.LoadOriginalSettings(config);
-        var connection = config.GetConnectionString("DefaultConnection");
-        if (string.IsNullOrWhiteSpace(connection))
-            throw new InvalidOperationException("Укажите строку подключения MySQL в ConnectionStrings__DefaultConnection или путь к исходному appsettings.json в TEACHER_HIRING_SETTINGS.");
+        var connection = DatabaseSetup.LoadSettings(config);
         var version = ServerVersion.AutoDetect(connection);
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddDbContext<TeacherHiringContext>(options => options.UseMySql(connection, version));
