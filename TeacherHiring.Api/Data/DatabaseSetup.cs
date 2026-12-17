@@ -4,19 +4,28 @@ namespace TeacherHiring.Api.Data;
 
 public static class DatabaseSetup
 {
-    public static void LoadOriginalSettings(ConfigurationManager config)
+    public static string LoadSettings(ConfigurationManager config)
     {
-        var path = config["TEACHER_HIRING_SETTINGS"] ??
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-                "TeacherHiringSolution-master", "TeacherHiring.Api", "appsettings.json");
-        if (!File.Exists(path)) return;
-        using var stream = File.OpenRead(path);
-        var original = new ConfigurationBuilder().AddJsonStream(stream).Build();
-        if (string.IsNullOrWhiteSpace(config.GetConnectionString("DefaultConnection")))
-            config["ConnectionStrings:DefaultConnection"] = original.GetConnectionString("DefaultConnection");
-        if (string.IsNullOrWhiteSpace(config["GIGACHAT_AUTHORIZATION_KEY"]) &&
-            string.IsNullOrWhiteSpace(config["GigaChat:AuthorizationKey"]))
-            config["GigaChat:AuthorizationKey"] = original["GigaChat:AuthorizationKey"];
+        var path = config["TEACHER_HIRING_SETTINGS"];
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            if (!File.Exists(path))
+                throw new FileNotFoundException("Не найден файл, заданный в TEACHER_HIRING_SETTINGS. Проверьте путь или удалите эту переменную.");
+            using var stream = File.OpenRead(path);
+            var settings = new ConfigurationBuilder().AddJsonStream(stream).Build();
+            var custom = settings.GetConnectionString("DefaultConnection");
+            if (!string.IsNullOrWhiteSpace(custom) &&
+                string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")))
+                config["ConnectionStrings:DefaultConnection"] = custom;
+            if (string.IsNullOrWhiteSpace(config["GIGACHAT_AUTHORIZATION_KEY"]) &&
+                string.IsNullOrWhiteSpace(config["GigaChat:AuthorizationKey"]))
+                config["GigaChat:AuthorizationKey"] = settings["GigaChat:AuthorizationKey"];
+        }
+
+        var connection = config.GetConnectionString("DefaultConnection");
+        if (string.IsNullOrWhiteSpace(connection))
+            throw new InvalidOperationException("Проверьте appsettings.json из проекта TeacherHiring.Api или задайте ConnectionStrings__DefaultConnection.");
+        return connection;
     }
 
     public static async Task Initialize(TeacherHiringContext db)

@@ -1,6 +1,8 @@
 # REST API ПедКадры
 
-Запустите MySQL и задайте переменную окружения `ConnectionStrings__DefaultConnection` для базы `teacher_hiring`. Из корня ветки `api` или `release` выполните `dotnet run --project TeacherHiring.Api --launch-profile http`. Для разработки доступны [Swagger UI](http://localhost:5150/swagger/index.html) и [спецификация OpenAPI](http://localhost:5150/swagger/v1/swagger.json). Используйте доверенное HTTPS-соединение для реальных учётных данных.
+Запустите MySQL 8 и выполните из корня ветки `api` или `release` команду `dotnet run --project TeacherHiring.Api --launch-profile http`. Для разработки доступны [Swagger UI](http://localhost:5150/swagger/index.html) и [спецификация OpenAPI](http://localhost:5150/swagger/v1/swagger.json). Используйте доверенное HTTPS-соединение для реальных учётных данных.
+
+Для разработки с OSPanel в проекте уже указаны `127.0.0.1:3306`, база `teacher_hiring`, пользователь `root` без пароля. При наличии прав сервер создаст отсутствующую базу, таблицы и роли. Переопределить подключение можно через `ConnectionStrings__DefaultConnection` или файл, указанный в `TEACHER_HIRING_SETTINGS`. Для сервера организации используйте отдельного пользователя MySQL с паролем. Ключ GigaChat задаётся через `GIGACHAT_AUTHORIZATION_KEY`.
 
 | Запрос | Назначение |
 | --- | --- |

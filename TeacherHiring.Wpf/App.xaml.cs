@@ -34,9 +34,16 @@ public partial class App : System.Windows.Application
         catch (Exception ex)
         {
             OperationLog.Client.Write("startup.failure", error: ex);
-            var message = ex is MySqlConnector.MySqlException
-                ? "Не удалось подключиться к MySQL. Проверьте запуск MySQL в OSPanel и настройки исходного проекта."
-                : ex.GetBaseException().Message;
+            var message = ex switch
+            {
+                MySqlConnector.MySqlException { Number: 1045 } =>
+                    "MySQL отклонил вход. Задайте пользователя и пароль в ConnectionStrings__DefaultConnection и перезапустите приложение.",
+                MySqlConnector.MySqlException { Number: 1044 or 1142 } =>
+                    "Недостаточно прав в MySQL. Проверьте доступ к базе teacher_hiring и права на создание таблиц.",
+                MySqlConnector.MySqlException =>
+                    "Проверьте, что MySQL запущен. По умолчанию используется 127.0.0.1:3306 и база teacher_hiring. Другие параметры можно задать в ConnectionStrings__DefaultConnection.",
+                _ => ex.GetBaseException().Message
+            };
             MessageBox.Show(window, message, "ПедКадры — ошибка запуска",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
