@@ -9,7 +9,7 @@
       "applicationUrl": "http://0.0.0.0:5150",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
-        "IncludeWifiHosts": "true"
+        "IncludeNetworkHosts": "true"
       }
     },
     "https": {
