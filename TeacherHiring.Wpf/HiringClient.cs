@@ -29,7 +29,7 @@ public record ImportedFile(string Text);
 
 internal sealed class HiringClient(string url) : IDisposable
 {
-    private readonly HttpClient http = new()
+    private readonly HttpClient http = new(new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(10) })
     {
         BaseAddress = new Uri(url.TrimEnd('/') + "/api/"),
         Timeout = TimeSpan.FromSeconds(125)
@@ -81,6 +81,8 @@ internal sealed class HiringClient(string url) : IDisposable
     {
         if (!response.IsSuccessStatusCode)
         {
+            if (path == "config" && response.StatusCode == HttpStatusCode.BadRequest)
+                throw new InvalidOperationException($"Сервер отклонил запрос {response.RequestMessage?.RequestUri} (HTTP 400). Проверьте адрес в clientsettings.json и запустите обновлённый API через Start-Api.cmd.");
             string? message = null;
             try
             {

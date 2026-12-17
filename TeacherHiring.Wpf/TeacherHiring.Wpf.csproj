@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Update="clientsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="lucide-license.txt" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="..\TeacherHiring.Api\TeacherHiring.Api.csproj" />
     <PackageReference Include="PdfPig" Version="0.1.11" />
