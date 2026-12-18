@@ -144,7 +144,7 @@ public static class HiringServer
         app.MapGet("/api/config", async (TeacherHiringContext db) => new
         {
             organizationConfigured = await db.Users.AnyAsync(u => u.Role!.RoleName == "Организация"),
-            ai = !string.IsNullOrWhiteSpace(config["GigaChat:AuthorizationKey"] ?? config["GIGACHAT_AUTHORIZATION_KEY"])
+            ai = !string.IsNullOrWhiteSpace(GigaChatKey.Read(config, app.Environment.ContentRootPath))
         });
         app.UseAuthentication();
         app.UseAuthorization();

@@ -14,6 +14,14 @@ public class EmployeeIntegrationController(TeacherHiringContext db) : Controller
     public record EmployeeInfo(ulong EmployeeId, ulong UserId, string FullName,
         string Position, string? PersonnelNumber, string EmploymentType, DateOnly HireDate);
 
+    [HttpGet("full")]
+    [AllowAnonymous]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<ActionResult<List<EmployeeDetails>>> GetFullList(CancellationToken ct)
+    {
+        return await EmployeeDetails.From(db.Employees.AsNoTracking()).ToListAsync(ct);
+    }
+
     [HttpGet("by-position")]
     [AllowAnonymous]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]

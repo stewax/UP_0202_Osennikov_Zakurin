@@ -17,13 +17,12 @@ public partial class MainWindow
 
     private async Task<string> Analyze(string task, object input)
     {
-        if (!config.Ai) throw new InvalidOperationException("Для работы с GigaChat задайте GIGACHAT_AUTHORIZATION_KEY при запуске сервера.");
         return (await api.Post<Analysis>("ai/" + task, input)).Result;
     }
 
     private UIElement Assistant()
     {
-        var panel = Stack(Horizontal(Glyph("Sparkles", "#7546DC", 24), Space(Text("GigaChat", 21, "Ink", true), 10)));
+        var panel = Stack(Horizontal(Glyph("Sparkles", "Mint", 24), Space(Text("GigaChat", 21, "Ink", true), 10)));
         var mode = Select(panel, "Задача", ["Анализ резюме", "Сравнение кандидатов", "Создание вакансии"]);
         var source = Stack();
         panel.Children.Add(source);
@@ -33,6 +32,7 @@ public partial class MainWindow
         void ChangeMode()
         {
             source.Children.Clear();
+            Motion.Reveal(source, dy: 8);
             output.Children.Clear();
             Func<Task<string>> generate;
             if (mode.SelectedIndex == 0)
@@ -103,6 +103,7 @@ public partial class MainWindow
                     output.Children.Clear();
                     var result = Field(output, "Ответ GigaChat", answer, 8);
                     result.MaxLines = 22;
+                    Motion.Reveal(output);
                     if (mode.SelectedIndex == 2)
                         output.Children.Add(Buttons(Command("Перенести в вакансию", () => VacancyEditor(this, draft: result.Text), "Plus")));
                 }

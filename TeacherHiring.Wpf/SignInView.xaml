@@ -1,9 +1,11 @@
 <UserControl x:Class="TeacherHiring.Wpf.SignInView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Width="898" FontSize="14" Foreground="{StaticResource Ink}">
+             xmlns:ui="clr-namespace:TeacherHiring.Wpf"
+             Width="896" FontFamily="{StaticResource UiFont}" FontSize="14" Foreground="{StaticResource Ink}">
     <UserControl.Resources>
         <Style TargetType="RadioButton">
+            <Setter Property="ui:Motion.Interactive" Value="True"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -11,19 +13,24 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Segment" CornerRadius="7" Background="Transparent" Padding="4,10">
-                            <ContentPresenter HorizontalAlignment="Center"/>
-                        </Border>
+                        <Grid Background="Transparent">
+                            <Grid x:Name="Face" Background="Transparent">
+                                <ui:Surface x:Name="Segment" CornerRadius="20" Background="{StaticResource Mint}" Visibility="Hidden"/>
+                                <ui:Surface x:Name="Lens" IsHitTestVisible="False" CornerRadius="20"/>
+                                <Border x:Name="Light" Background="#38FFFFFF" CornerRadius="20" Opacity="0"/>
+                                <ContentPresenter HorizontalAlignment="Center" Margin="4,11"/>
+                            </Grid>
+                        </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource Blue}"/>
+                                <Setter Property="Foreground" Value="{StaticResource Mint}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Segment" Property="Background" Value="White"/>
-                                <Setter Property="Foreground" Value="{StaticResource Blue}"/>
+                                <Setter TargetName="Segment" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="{StaticResource OnMint}"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Segment" Property="BorderBrush" Value="{StaticResource Blue}"/>
+                                <Setter TargetName="Segment" Property="BorderBrush" Value="{StaticResource Mint}"/>
                                 <Setter TargetName="Segment" Property="BorderThickness" Value="1"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -32,65 +39,29 @@
             </Setter>
         </Style>
     </UserControl.Resources>
-    <Grid>
-        <Border Background="White" BorderBrush="#E1E6F2" BorderThickness="1" CornerRadius="24">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="38" ShadowDepth="9" Opacity=".08" Color="#263A6C"/>
-            </Border.Effect>
-        </Border>
+    <ui:Surface Background="{StaticResource Panel}" CornerRadius="28" Padding="12">
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="385"/>
+                <ColumnDefinition Width="350"/>
                 <ColumnDefinition/>
             </Grid.ColumnDefinitions>
-            <Border CornerRadius="23,0,0,23">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#345CF0" Offset="0"/>
-                        <GradientStop Color="#5047D9" Offset="1"/>
-                    </LinearGradientBrush>
-                </Border.Background>
-                <Grid Margin="34,32">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
-                        <Viewbox Width="38" Height="38">
-                            <Path Data="{StaticResource GraduationCap}" Stroke="White" StrokeThickness="2"
-                                  StrokeLineJoin="Round" StrokeEndLineCap="Round" StrokeStartLineCap="Round"/>
-                        </Viewbox>
-                        <TextBlock Text="ПедКадры" FontSize="24" FontWeight="Bold" Foreground="White" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <Viewbox Margin="0,40,0,75">
-                        <Canvas Width="316" Height="250">
-                            <Ellipse Width="222" Height="222" Canvas.Left="47" Canvas.Top="14" Fill="#10FFFFFF"/>
-                            <Ellipse Width="264" Height="152" Canvas.Top="48" Canvas.Left="24" Stroke="#50FFFFFF" StrokeThickness="1">
-                                <Ellipse.RenderTransform><RotateTransform Angle="-30" CenterX="132" CenterY="76"/></Ellipse.RenderTransform>
-                            </Ellipse>
-                            <Path Fill="#293CBA" Data="M53,175 L160,142 266,177 261,192 157,231 54,193 Z"/>
-                            <Path Fill="#BCB7FF" Data="M56,173 L159,139 263,175 157,211 Z"/>
-                            <Path Fill="#F9FAFF" Data="M157,211 L263,175 Q258,184 263,191 L157,227 Z"/>
-                            <Path Fill="#92A5FF" Data="M56,173 L157,211 157,227 56,189 Q49,181 56,173Z"/>
-                            <Path Fill="#A9E9EA" Data="M65,150 L156,118 250,151 151,186 Z"/>
-                            <Path Fill="#64CDD1" Data="M151,186 L250,151 Q256,161 250,171 L151,205Z"/>
-                            <Path Fill="White" Data="M65,150 L151,186 151,205 65,169 Q70,161 65,150Z"/>
-                            <Path Fill="#FFD06E" Data="M88,167 L101,172 101,195 94,188 88,191Z"/>
-                            <Path Fill="#C9D6FF" Data="M90,101 L90,141 Q151,177 216,140 L216,101 Z"/>
-                            <Path Fill="#98ABF5" Data="M151,118 L216,101 216,140 Q190,157 151,157Z"/>
-                            <Path Fill="#8198F4" Data="M41,86 L156,47 275,86 155,131 41,91 Z"/>
-                            <Path Fill="White" Data="M41,85 L156,44 275,85 155,126 Z"/>
-                            <Path Stroke="#F9BC47" StrokeThickness="4" StrokeLineJoin="Round" Data="M157,83 L238,106 238,129"/>
-                            <Ellipse Width="15" Height="9" Fill="#FFC458" Canvas.Left="150" Canvas.Top="79"/>
-                            <Path Fill="#FFCC61" Data="M234,126 Q238,119 242,126 L246,150 Q238,155 230,150Z"/>
-                            <Path Fill="White" Data="M49,30 L52,39 61,42 52,45 49,54 46,45 37,42 46,39Z M277,144 L280,152 288,155 280,158 277,166 274,158 266,155 274,152Z"/>
-                            <Ellipse Width="9" Height="9" Fill="#FFD071" Canvas.Left="249" Canvas.Top="32"/>
-                            <Ellipse Width="6" Height="6" Fill="#A1EBE5" Canvas.Left="27" Canvas.Top="149"/>
-                        </Canvas>
-                    </Viewbox>
-                    <TextBlock FontSize="27" LineHeight="34" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Bottom">Платформа найма<LineBreak/>преподавателей</TextBlock>
+            <ui:Surface CornerRadius="20" Background="{StaticResource Feature}" Padding="28">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition MinHeight="205"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="ПедКадры" FontSize="24" FontWeight="ExtraBold" Foreground="{StaticResource OnMint}"/>
+                    <Image x:Name="Artwork" Grid.Row="1" Source="{StaticResource BrandLogoOnMint}"
+                           Width="206" Height="190" Margin="0,22" Stretch="Uniform" ui:Motion.Interactive="True"/>
+                    <TextBlock Grid.Row="2" FontSize="25" LineHeight="33" FontWeight="ExtraBold" Foreground="{StaticResource OnMint}">Платформа найма<LineBreak/>преподавателей</TextBlock>
                 </Grid>
-            </Border>
-            <StackPanel Grid.Column="1" Margin="43,36" VerticalAlignment="Center">
-                <TextBlock FontSize="28" FontWeight="Bold" Text="Вход в систему"/>
+            </ui:Surface>
+            <StackPanel x:Name="Form" Grid.Column="1" Margin="35,34" VerticalAlignment="Center">
+                <TextBlock FontSize="28" FontWeight="ExtraBold" Text="Вход в систему"/>
                 <TextBlock Text="Выберите профиль" Foreground="{StaticResource Muted}" Margin="0,9,0,14"/>
-                <Border CornerRadius="10" Background="#F0F3F9" Padding="4">
+                <Border CornerRadius="24" Background="{StaticResource InputFill}" Padding="3">
                     <UniformGrid Rows="1">
                         <RadioButton x:Name="Candidate" Content="Кандидат" IsChecked="True"/>
                         <RadioButton x:Name="Organization" Content="Организация"/>
@@ -101,11 +72,11 @@
                 <TextBox x:Name="Login" Height="42" VerticalContentAlignment="Center" AutomationProperties.LabeledBy="{Binding ElementName=LoginLabel}"/>
                 <TextBlock FontWeight="SemiBold" Margin="0,15,0,6" Text="Пароль"/>
                 <PasswordBox x:Name="Password" Height="42" VerticalContentAlignment="Center" AutomationProperties.Name="Пароль"/>
-                <TextBlock x:Name="Error" TextWrapping="Wrap" Foreground="#BA2549" Margin="0,9,0,0" MinHeight="19"/>
-                <Button x:Name="Submit" Content="Войти" Height="44" Background="{StaticResource Blue}" Foreground="White" IsDefault="True" Click="SignIn"/>
-                <Button x:Name="Create" Content="Регистрация кандидата" Background="Transparent" Margin="0,10,0,0" Click="Register"/>
+                <TextBlock x:Name="Error" TextWrapping="Wrap" Foreground="{StaticResource Error}" Margin="0,9,0,0" MinHeight="19"/>
+                <Button x:Name="Submit" Content="Войти" Height="48" FontSize="16" Background="{StaticResource Mint}" Foreground="{StaticResource OnMint}" IsDefault="True" Click="SignIn"/>
+                <Button x:Name="Create" Content="Регистрация кандидата" Style="{StaticResource Flat}" Margin="0,10,0,0" Click="Register"/>
                 <TextBlock x:Name="Hint" Visibility="Collapsed" Margin="0,18,0,0" TextWrapping="Wrap" TextAlignment="Center" Foreground="{StaticResource Muted}" FontSize="13"/>
             </StackPanel>
         </Grid>
-    </Grid>
+    </ui:Surface>
 </UserControl>

@@ -1,56 +1,57 @@
 <Window x:Class="TeacherHiring.Wpf.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:TeacherHiring.Wpf"
         Title="ПедКадры — найм преподавателей" Width="1400" Height="900"
-        MinWidth="1000" MinHeight="620" Background="#F5F7FB" Foreground="{StaticResource Ink}"
-        FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen"
-        Language="ru-RU" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
-    <Grid>
-        <Grid x:Name="Shell" Visibility="Collapsed">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="226"/>
-                <ColumnDefinition/>
-            </Grid.ColumnDefinitions>
-            <Border Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0" Padding="14,24,14,18">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Top">
-                        <StackPanel Orientation="Horizontal" Margin="9,0,0,26">
-                            <Viewbox Width="36" Height="36">
-                                <Path Data="{StaticResource GraduationCap}" Stroke="{StaticResource Blue}" StrokeThickness="2.1"
-                                      StrokeLineJoin="Round" StrokeEndLineCap="Round" StrokeStartLineCap="Round"/>
-                            </Viewbox>
-                            <TextBlock Text="ПедКадры" FontSize="23" FontWeight="Bold" Margin="9,0,0,0" VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <ContentControl x:Name="Organization" Margin="0,0,0,20"/>
-                    </StackPanel>
-                    <StackPanel DockPanel.Dock="Bottom" x:Name="Profile"/>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel x:Name="MenuPanel"/>
-                    </ScrollViewer>
-                </DockPanel>
-            </Border>
-            <ScrollViewer Grid.Column="1" x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Margin="28,25,28,36" MaxWidth="1540">
-                    <DockPanel Margin="0,0,0,22">
+        MinWidth="1000" MinHeight="620" Background="{StaticResource Page}" Foreground="{StaticResource Ink}"
+        FontFamily="{StaticResource UiFont}" FontSize="14" WindowStartupLocation="CenterScreen"
+        Language="ru-RU" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+    <Grid Background="{StaticResource Page}">
+        <Grid x:Name="Shell" Visibility="Collapsed" MaxWidth="1800">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <DockPanel Margin="25,12,25,11">
+                <StackPanel x:Name="Profile" Orientation="Horizontal" DockPanel.Dock="Right"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="{StaticResource BrandLogo}" Width="41" Height="38"
+                           ui:Motion.Interactive="True" Stretch="Uniform" VerticalAlignment="Center"/>
+                    <TextBlock Text="ПедКадры" FontSize="26" FontWeight="ExtraBold" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                    <Border Background="{StaticResource Line}" Width="1" Height="26" Margin="19,0"/>
+                </StackPanel>
+                <TextBlock x:Name="Organization" FontSize="16" Foreground="{StaticResource Muted}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" Margin="0,0,15,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            </DockPanel>
+            <ui:Surface Grid.Row="1" CornerRadius="20" Background="{StaticResource Panel}" Padding="10,7" Margin="16,0,16,10">
+                <Grid x:Name="MenuPanel" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+            </ui:Surface>
+            <ProgressBar Grid.Row="1" x:Name="Loading" VerticalAlignment="Bottom" Margin="30,0,30,0" Height="3"
+                         Background="Transparent" BorderThickness="0" Foreground="{StaticResource Mint}" Visibility="Collapsed"/>
+            <ScrollViewer Grid.Row="2" x:Name="PageScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="16,4,16,20">
+                    <DockPanel Margin="10,0,10,12">
                         <StackPanel x:Name="Actions" DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal"/>
-                        <StackPanel>
-                            <TextBlock x:Name="Heading" FontWeight="Bold" FontSize="29"/>
-                            <TextBlock x:Name="Subtitle" Margin="0,5,0,0" Foreground="{StaticResource Muted}"/>
-                        </StackPanel>
+                        <TextBlock x:Name="Heading" FontWeight="ExtraBold" FontSize="35" VerticalAlignment="Center"/>
                     </DockPanel>
                     <ContentControl x:Name="PageBody" HorizontalContentAlignment="Stretch"/>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
-        <ContentControl x:Name="Welcome" HorizontalAlignment="Center" VerticalAlignment="Center">
-            <StackPanel>
-                <TextBlock Text="ПедКадры" FontSize="28" FontWeight="Bold" Foreground="{StaticResource Blue}"/>
-                <ProgressBar Height="4" Margin="0,16,0,0" IsIndeterminate="True"/>
-            </StackPanel>
-        </ContentControl>
-        <Border x:Name="Notice" Background="#202E49" Padding="18,12" CornerRadius="10"
+        <ScrollViewer x:Name="WelcomeScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      VerticalContentAlignment="Center" HorizontalContentAlignment="Center">
+            <ContentControl x:Name="Welcome" Margin="12,18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <Image Source="{StaticResource BrandLogo}" Width="88" Height="82" Margin="0,0,0,14"/>
+                    <TextBlock Text="ПедКадры" FontSize="28" FontWeight="ExtraBold" Foreground="{StaticResource Mint}"/>
+                    <ProgressBar Height="4" Margin="0,16,0,0" IsIndeterminate="True"/>
+                </StackPanel>
+            </ContentControl>
+        </ScrollViewer>
+        <ui:Surface x:Name="Notice" Background="{StaticResource MintDark}" Padding="22,13" CornerRadius="22" MaxWidth="730"
                 HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="20" Visibility="Collapsed">
-            <TextBlock Foreground="White" x:Name="NoticeText" TextWrapping="Wrap"/>
-        </Border>
+            <TextBlock Foreground="{StaticResource Ink}" x:Name="NoticeText" TextWrapping="Wrap"/>
+        </ui:Surface>
     </Grid>
 </Window>

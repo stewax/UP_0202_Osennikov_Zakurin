@@ -1,0 +1,338 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:TeacherHiring.Wpf">
+    <FontFamily x:Key="UiFont">pack://application:,,,/TeacherHiring.Wpf;component/Fonts/#Montserrat, Segoe UI</FontFamily>
+    <SolidColorBrush x:Key="Page" Color="#070709"/>
+    <SolidColorBrush x:Key="Ink" Color="#F7F7F9"/>
+    <SolidColorBrush x:Key="Muted" Color="#BEBEC6"/>
+    <SolidColorBrush x:Key="Mint" Color="#98E7D6"/>
+    <SolidColorBrush x:Key="MintDark" Color="#27443F"/>
+    <SolidColorBrush x:Key="OnMint" Color="#091413"/>
+    <SolidColorBrush x:Key="Line" Color="#36CACAD3"/>
+    <SolidColorBrush x:Key="Raised" Color="#333338"/>
+    <SolidColorBrush x:Key="InputFill" Color="#121215"/>
+    <SolidColorBrush x:Key="Error" Color="#FF979A"/>
+    <LinearGradientBrush x:Key="Panel" StartPoint="0,0" EndPoint=".94,1">
+        <GradientStop Color="#19191D" Offset="0"/>
+        <GradientStop Color="#222226" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Feature" StartPoint="0,1" EndPoint="1,0">
+        <GradientStop Color="#ABEBE1" Offset="0"/>
+        <GradientStop Color="#90DDCE" Offset="1"/>
+    </LinearGradientBrush>
+
+    <!-- Shared paths in the original logo's 448 x 416 coordinate space. -->
+    <PathGeometry x:Key="LogoLetter" Figures="M18,405 L142.5,10 222.5,10 268,154.5 204,196 181.5,116 133,258 401,99 Z"/>
+    <PathGeometry x:Key="LogoArrow" Figures="M107,354 L397,110 186,354 Z M394,83.5 L445,65 422.5,111 422.5,83.5 Z"/>
+    <PathGeometry x:Key="LogoFoot" Figures="M241,311 L291.5,255 328,354 257,354 Z"/>
+    <DrawingImage x:Key="BrandLogo">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Geometry="{StaticResource LogoLetter}" Brush="{StaticResource Mint}"/>
+                <GeometryDrawing Geometry="{StaticResource LogoArrow}" Brush="{StaticResource Ink}"/>
+                <GeometryDrawing Geometry="{StaticResource LogoFoot}" Brush="{StaticResource Muted}"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="BrandLogoOnMint">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Geometry="{StaticResource LogoLetter}" Brush="{StaticResource OnMint}"/>
+                <GeometryDrawing Geometry="{StaticResource LogoArrow}" Brush="{StaticResource MintDark}"/>
+                <GeometryDrawing Geometry="{StaticResource LogoFoot}" Brush="{StaticResource Raised}"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <Style TargetType="TextBlock">
+        <Setter Property="ui:Motion.Interactive" Value="True"/>
+    </Style>
+    <Style TargetType="Viewbox">
+        <Setter Property="ui:Motion.Interactive" Value="True"/>
+    </Style>
+    <Style x:Key="Flat" TargetType="Button">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{StaticResource Mint}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="12,9"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="ui:Motion.Interactive" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Grid x:Name="Face" Background="Transparent">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="12"/>
+                            <Border x:Name="Light" Background="#407FE9D0" Opacity="0" CornerRadius="12"/>
+                            <ui:Surface x:Name="Lens" CornerRadius="12" IsHitTestVisible="False"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Light" Property="Background" Value="#7760DABC"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Light" Property="Background" Value="#666CD2B9"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value=".62"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style TargetType="Button" BasedOn="{StaticResource Flat}">
+        <Setter Property="Background" Value="{StaticResource Raised}"/>
+        <Setter Property="Padding" Value="19,11"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Grid x:Name="Face" Background="Transparent">
+                            <ui:Surface x:Name="Lens" Background="{TemplateBinding Background}" CornerRadius="25"
+                                      BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}"/>
+                            <Border x:Name="Light" Margin="3" Background="#34FFFFFF" Opacity="0" CornerRadius="24"/>
+                            <Border x:Name="Shine" Margin="4" IsHitTestVisible="False" CornerRadius="22"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Width" Value="40">
+                            <Setter TargetName="Lens" Property="CornerRadius" Value="20"/>
+                            <Setter TargetName="Light" Property="CornerRadius" Value="18"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Lens" Property="BorderBrush" Value="#96E9D9"/>
+                            <Setter TargetName="Lens" Property="BorderThickness" Value="2"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Light" Property="Background" Value="#4418463C"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Input" TargetType="Control">
+        <Setter Property="ui:Motion.Interactive" Value="True"/>
+        <Setter Property="Padding" Value="14,9"/>
+        <Setter Property="MinHeight" Value="40"/>
+        <Setter Property="Background" Value="{StaticResource InputFill}"/>
+        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Grid>
+                        <ui:Surface x:Name="Lens" CornerRadius="14" Background="{TemplateBinding Background}" BorderBrush="{StaticResource Line}" BorderThickness="1"/>
+                        <Border x:Name="Light" Margin="0" CornerRadius="14" BorderThickness="1" Opacity="0" BorderBrush="#A3F1E3"/>
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="2"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Lens" Property="Background" Value="#182422"/>
+                            <Setter TargetName="Lens" Property="BorderBrush" Value="{StaticResource Mint}"/>
+                            <Setter TargetName="Lens" Property="BorderThickness" Value="1.5"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value=".65"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="TextBox" BasedOn="{StaticResource Input}">
+        <Setter Property="CaretBrush" Value="{StaticResource Mint}"/>
+        <Setter Property="SelectionBrush" Value="{StaticResource Mint}"/>
+    </Style>
+    <Style TargetType="PasswordBox" BasedOn="{StaticResource Input}">
+        <Setter Property="CaretBrush" Value="{StaticResource Mint}"/>
+        <Setter Property="SelectionBrush" Value="{StaticResource Mint}"/>
+    </Style>
+    <Style TargetType="DatePicker">
+        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DatePicker">
+                    <Grid x:Name="PART_Root">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="48"/>
+                        </Grid.ColumnDefinitions>
+                        <DatePickerTextBox x:Name="PART_TextBox" Style="{StaticResource Input}"
+                                           VerticalContentAlignment="Center" CaretBrush="{StaticResource Mint}"/>
+                        <Button x:Name="PART_Button" Grid.Column="1" Padding="10" Margin="8,0,0,0"
+                                Focusable="False" AutomationProperties.Name="Открыть календарь">
+                            <Viewbox Width="19" Height="19">
+                                <Path Data="{DynamicResource CalendarDays}" Stroke="{StaticResource Mint}" StrokeThickness="1.7"/>
+                            </Viewbox>
+                        </Button>
+                        <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" StaysOpen="False"/>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="ui:Motion.Interactive" Value="True"/>
+        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="MinHeight" Value="42"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <ui:Surface x:Name="Lens" Background="{StaticResource Raised}" CornerRadius="16"/>
+                        <Border x:Name="Light" Margin="2" CornerRadius="14" BorderThickness="2" BorderBrush="{StaticResource Mint}" Opacity="0"/>
+                        <ToggleButton Focusable="False" ClickMode="Press" Cursor="Hand"
+                                      IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Grid Background="Transparent">
+                                        <Path Data="M0,0 L5,5 10,0" Stroke="{StaticResource Ink}" StrokeThickness="1.7" StrokeLineJoin="Round"
+                                            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                    </Grid>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="Selection" IsHitTestVisible="False" Margin="15,8,36,8" VerticalAlignment="Center"
+                            Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+                        <TextBox x:Name="PART_EditableTextBox" Style="{x:Null}" Foreground="{StaticResource Ink}" CaretBrush="{StaticResource Mint}" Background="Transparent" BorderThickness="0"
+                                 Margin="12,4,36,4" Visibility="Hidden" VerticalContentAlignment="Center" IsReadOnly="{TemplateBinding IsReadOnly}"/>
+                        <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
+                               IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
+                            <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                    MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="#252529" BorderBrush="{StaticResource Line}"
+                                    BorderThickness="1" CornerRadius="12" Margin="0,3" Padding="5">
+                                <ScrollViewer CanContentScroll="True">
+                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEditable" Value="True">
+                            <Setter TargetName="Selection" Property="Visibility" Value="Hidden"/>
+                            <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value=".62"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Choice" TargetType="ToggleButton">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="ui:Motion.Interactive" Value="True"/>
+        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid Background="Transparent">
+                        <Grid x:Name="Face" Background="Transparent">
+                            <Border x:Name="Light" Background="#407FE9D0" Opacity="0" CornerRadius="10"/>
+                            <ui:Surface x:Name="Lens" CornerRadius="10" IsHitTestVisible="False"/>
+                            <DockPanel Margin="4,2">
+                                <Grid Width="26" Height="26" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <ui:Surface CornerRadius="{DynamicResource ChoiceRadius}" Background="{StaticResource Raised}"/>
+                                    <Grid x:Name="Segment" Visibility="Hidden">
+                                        <ui:Surface CornerRadius="{DynamicResource ChoiceRadius}" Background="{StaticResource Mint}"/>
+                                        <Path Stroke="{StaticResource OnMint}" Data="M0,5 L4,9 12,0" StrokeLineJoin="Round" StrokeThickness="2"
+                                              VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    </Grid>
+                                </Grid>
+                                <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                            </DockPanel>
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Segment" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Light" Property="Background" Value="#807DEBD5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="CheckBox" BasedOn="{StaticResource Choice}">
+        <Style.Resources><CornerRadius x:Key="ChoiceRadius">8</CornerRadius></Style.Resources>
+    </Style>
+    <Style TargetType="RadioButton" BasedOn="{StaticResource Choice}">
+        <Style.Resources><CornerRadius x:Key="ChoiceRadius">14</CornerRadius></Style.Resources>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="ui:Motion.Interactive" Value="True"/>
+        <Setter Property="Padding" Value="12,9"/>
+        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="Option" Background="Transparent" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource Mint}"/>
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Option" Property="Background" Value="{StaticResource MintDark}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style TargetType="ScrollBar">
+        <Style.Triggers>
+            <Trigger Property="Orientation" Value="Vertical">
+                <Setter Property="Width" Value="12"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Background="#65656C" MinHeight="20" Margin="3,0">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="{TemplateBinding Background}" CornerRadius="4"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource Mint}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

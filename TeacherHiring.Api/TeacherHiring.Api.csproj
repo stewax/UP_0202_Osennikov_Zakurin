@@ -7,6 +7,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <!-- Keep the server key out of both the WPF output and published packages. -->
+  <ItemGroup>
+    <Content Remove="appsettings.Local.json" />
+  </ItemGroup>
+  <Target Name="PrepareLocalSettings" BeforeTargets="BeforeBuild" Condition="!Exists('appsettings.Local.json')">
+    <Copy SourceFiles="appsettings.Local.json.example" DestinationFiles="appsettings.Local.json" />
+  </Target>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.7" />
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />

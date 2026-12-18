@@ -18,7 +18,13 @@ public partial class SignInView : UserControl
         Candidate.Checked += ChangeProfile;
         Organization.Checked += ChangeProfile;
         Employee.Checked += ChangeProfile;
-        Loaded += (_, _) => Login.Focus();
+        Loaded += (_, _) =>
+        {
+            Motion.Reveal(this);
+            Motion.Reveal(Artwork, 100, dy: 20);
+            Motion.Reveal(Form, 65, dy: 0, dx: 16);
+            Login.Focus();
+        };
     }
 
     private void ChangeProfile(object sender, RoutedEventArgs args)
@@ -33,6 +39,9 @@ public partial class SignInView : UserControl
         Hint.Visibility = register ? Visibility.Collapsed : Visibility.Visible;
         Hint.Text = Profile == "employee" ? "Введите табельный номер и пароль сотрудника." :
             "Используйте учётную запись вашей организации.";
+        Motion.Reveal(LoginLabel, dy: 5);
+        Motion.Reveal(Hint, dy: 6);
+        Motion.Reveal(Create, dy: 6);
         Login.Focus();
     }
 
@@ -41,10 +50,12 @@ public partial class SignInView : UserControl
         if (string.IsNullOrWhiteSpace(Login.Text) || Password.Password.Length == 0)
         {
             Error.Text = "Заполните оба поля.";
+            Motion.Shake(Form);
             return;
         }
         Error.Text = "";
         IsEnabled = false;
+        Submit.Content = "Вход…";
         try
         {
             var account = await api.Post<Session>($"auth/{Profile}/login",
@@ -52,8 +63,8 @@ public partial class SignInView : UserControl
             Password.Clear();
             await enter(account);
         }
-        catch (Exception ex) { Error.Text = ex.Message; }
-        finally { IsEnabled = true; }
+        catch (Exception ex) { Error.Text = ex.Message; Motion.Shake(Form); }
+        finally { IsEnabled = true; Submit.Content = "Войти"; }
     }
 
     private void Register(object sender, RoutedEventArgs args)

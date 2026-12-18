@@ -21,7 +21,8 @@ public partial class MainWindow
             var options = Field(section, "Варианты ответа, каждый с новой строки", lines: 3);
             var correct = Field(section, "Номер правильного ответа", "1");
             inputs.Add((prompt, options, correct));
-            questions.Children.Add(Space(Card(section, 12, "#F7F9FD"), top: 14));
+            questions.Children.Add(Space(Card(section, 12, "Raised"), top: 14));
+            Motion.Reveal(section);
             prompt.BringIntoView();
         }
         AddQuestion();
@@ -53,7 +54,7 @@ public partial class MainWindow
         foreach (var item in QuizItem.Parse(test.Questions))
         {
             Detail(editor.Body, item.Question, string.Join(Environment.NewLine, item.Options));
-            editor.Body.Children.Add(Space(Text("Правильный ответ — " + item.CorrectAnswer, 13, "#09815E"), top: 6));
+            editor.Body.Children.Add(Space(Text("Правильный ответ — " + item.CorrectAnswer, 13, "Mint"), top: 6));
         }
         editor.ShowDialog();
     }

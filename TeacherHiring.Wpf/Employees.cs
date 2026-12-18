@@ -48,7 +48,7 @@ public partial class MainWindow
             (-1, Space(Stack(Text(name, 17, "Ink", true),
                 Space(Text(employee.PositionName, 14, "Muted"), top: 3)), right: 10)),
             (0, Badge(employee.EmploymentStatus)));
-        var panel = Stack(Card(header, 15, "#F5F8FF"));
+        var panel = Stack(Card(header, 15, "Raised"));
 
         void Group(string title)
         {
