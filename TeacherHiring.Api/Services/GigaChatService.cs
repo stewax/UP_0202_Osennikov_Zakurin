@@ -8,24 +8,25 @@ public sealed class GigaChatService
 {
     private readonly IHttpClientFactory _factory;
     private readonly IConfiguration _configuration;
+    private readonly IHostEnvironment _environment;
     private readonly ILogger<GigaChatService> _logger;
     private string? _accessToken;
     private DateTime _tokenExpiresAt;
 
-    public GigaChatService(IHttpClientFactory factory, IConfiguration configuration, ILogger<GigaChatService> logger)
+    public GigaChatService(IHttpClientFactory factory, IConfiguration configuration,
+        IHostEnvironment environment, ILogger<GigaChatService> logger)
     {
         _factory = factory;
         _configuration = configuration;
+        _environment = environment;
         _logger = logger;
     }
 
     public async Task<string> CompleteAsync(string systemPrompt, string userPrompt, CancellationToken cancellationToken)
     {
-        var key = _configuration["GigaChat:AuthorizationKey"];
+        var key = GigaChatKey.Read(_configuration, _environment.ContentRootPath);
         if (string.IsNullOrWhiteSpace(key))
-            key = Environment.GetEnvironmentVariable("GIGACHAT_AUTHORIZATION_KEY");
-        if (string.IsNullOrWhiteSpace(key))
-            throw new InvalidOperationException("GigaChat не настроен. Укажите GigaChat:AuthorizationKey в конфигурации сервера или переменную окружения GIGACHAT_AUTHORIZATION_KEY.");
+            throw new InvalidOperationException("GigaChat не настроен. Проверьте файл appsettings.Local.json на сервере API и поле GigaChat.AuthorizationKey.");
 
         var token = await GetTokenAsync(key, cancellationToken);
 
