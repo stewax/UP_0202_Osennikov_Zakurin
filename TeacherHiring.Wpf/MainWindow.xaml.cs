@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using System.Windows.Threading;
 
 namespace TeacherHiring.Wpf;
@@ -12,15 +13,45 @@ public partial class MainWindow : Window
     private bool Candidate => session.Role == "Кандидат";
     private string page = "";
     private DateTime selectedDay = DateTime.Today;
+    private (WindowState State, WindowStyle Style, ResizeMode Resize)? beforeFullScreen;
     private readonly DispatcherTimer noticeTimer = new() { Interval = TimeSpan.FromSeconds(4) };
 
     public MainWindow()
     {
         InitializeComponent();
+        UseDarkCaption(this);
         Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         noticeTimer.Tick += (_, _) => { Notice.Visibility = Visibility.Collapsed; noticeTimer.Stop(); };
         Closed += (_, _) => { noticeTimer.Stop(); api?.Dispose(); };
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        if (e.Handled || Keyboard.Modifiers != ModifierKeys.None) return;
+        if (e.Key != Key.F11 && !(e.Key == Key.Escape && beforeFullScreen != null)) return;
+
+        e.Handled = true;
+        if (e.IsRepeat) return;
+
+        // Change the frame in normal mode so Windows keeps the original restore bounds.
+        if (beforeFullScreen is { } previous)
+        {
+            WindowState = WindowState.Normal;
+            WindowStyle = previous.Style;
+            ResizeMode = previous.Resize;
+            WindowState = previous.State;
+            beforeFullScreen = null;
+        }
+        else
+        {
+            beforeFullScreen = (WindowState, WindowStyle, ResizeMode);
+            WindowState = WindowState.Normal;
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.NoResize;
+            WindowState = WindowState.Maximized;
+        }
     }
 
     public async Task ConnectAsync(string url)
@@ -35,6 +66,7 @@ public partial class MainWindow : Window
         noticeTimer.Stop();
         NoticeText.Text = message;
         Notice.Visibility = Visibility.Visible;
+        Motion.Reveal(Notice, dy: 20);
         noticeTimer.Start();
     }
 
@@ -46,11 +78,11 @@ public partial class MainWindow : Window
         data = null!;
         Shell.Visibility = Visibility.Collapsed;
         PageBody.Content = null;
-        Welcome.Visibility = Visibility.Visible;
+        WelcomeScroll.Visibility = Visibility.Visible;
         Notice.Visibility = Visibility.Collapsed;
         Profile.Children.Clear();
         MenuPanel.Children.Clear();
-        Organization.Content = null;
+        Organization.Text = "";
         Actions.Children.Clear();
         Welcome.Content = new SignInView(api, config.OrganizationConfigured, Enter);
     }
@@ -74,13 +106,16 @@ public partial class MainWindow : Window
         try { await Navigate(Org ? "Обзор" : Candidate ? "Вакансии" : "Отклики"); }
         catch { Logout(); throw; }
         Welcome.Content = null;
-        Welcome.Visibility = Visibility.Collapsed;
+        WelcomeScroll.Visibility = Visibility.Collapsed;
         Shell.Visibility = Visibility.Visible;
+        Motion.Reveal(Shell, dy: 6);
     }
 
     private async Task Navigate(string target)
     {
         Shell.IsEnabled = false;
+        Loading.Visibility = Visibility.Visible;
+        Loading.IsIndeterminate = SystemParameters.ClientAreaAnimation;
         try
         {
             data = await Workspace.Load(api, Org);
@@ -88,7 +123,12 @@ public partial class MainWindow : Window
             Render();
             PageScroll.ScrollToTop();
         }
-        finally { Shell.IsEnabled = true; }
+        finally
+        {
+            Loading.IsIndeterminate = false;
+            Loading.Visibility = Visibility.Collapsed;
+            Shell.IsEnabled = true;
+        }
     }
 
     private bool HasNotifications => Org ? data.Applications.Any(a => a.Status == "Отправлен") :
@@ -97,11 +137,12 @@ public partial class MainWindow : Window
     private void Render()
     {
         MenuPanel.Children.Clear();
+        MenuPanel.ColumnDefinitions.Clear();
         Profile.Children.Clear();
         Actions.Children.Clear();
         var menus = new (string Name, string Icon, bool Visible)[]
         {
-            ("Обзор", "LayoutDashboard", Org), ("Вакансии", "BriefcaseBusiness", Org || Candidate),
+            ("Обзор", "House", Org), ("Вакансии", "BriefcaseBusiness", Org || Candidate),
             ("Отклики", "Inbox", true), ("Резюме", "FileText", Org || Candidate),
             ("Тесты", "ClipboardList", true), ("Собеседования", "CalendarDays", true),
             ("Сотрудники", "UsersRound", Org), ("ИИ-помощник", "Sparkles", Org)
@@ -110,21 +151,34 @@ public partial class MainWindow : Window
         {
             if (!visible) continue;
             var active = name == page;
-            var color = active ? "Blue" : "#526078";
-            if (name == "ИИ-помощник") MenuPanel.Children.Add(Space(Divider(), top: 12, bottom: 12));
-            var body = Columns((31, Space(Glyph(icon, name == "ИИ-помощник" ? "#8254E8" : color), right: 12)),
-                (-1, Text(name, 14, color, active)));
-            var button = Clickable(body, name, () => Navigate(name), active ? "LightBlue" : "White");
-            button.Padding = new Thickness(12, 12, 12, 12);
-            MenuPanel.Children.Add(Space(button, bottom: 4));
+            var body = Horizontal(Glyph(icon, active ? "OnMint" : "Mint", 20),
+                Space(Text(name, 16, active ? "OnMint" : "Ink", active), left: 9));
+            var fit = new Viewbox { Child = body, StretchDirection = StretchDirection.DownOnly, Height = 23 };
+            var button = Clickable(fit, name, () => Navigate(name), active ? "Mint" : "Transparent");
+            button.HorizontalContentAlignment = HorizontalAlignment.Center;
+            button.Padding = new Thickness(7, 10, 7, 10);
+            if (active) Motion.Reveal(button, dy: 4);
+            Grid.SetColumn(button, MenuPanel.Children.Count);
+            MenuPanel.ColumnDefinitions.Add(new ColumnDefinition
+            {
+                Width = new GridLength(7 + name.Length, GridUnitType.Star)
+            });
+            MenuPanel.Children.Add(button);
         }
 
-        Organization.Content = Card(Columns((45, Space(Tile(Glyph(Org ? "Landmark" : "UserRound", "Blue"),
-            "LightBlue", 35), right: 10)), (-1, Pair(Org ? session.OrganizationName ?? "Организация" : session.FullName, Org ? session.Login : session.Role))), 10);
-        Profile.Children.Add(Divider());
-        Profile.Children.Add(Space(Columns((44, Space(Avatar(session.FullName, 0), right: 8)),
-            (-1, Pair(session.FullName, Org ? "Администратор" : session.Role)),
-            (0, IconButton("Выйти", "LogOut", () => { Logout(); return Task.CompletedTask; }))), top: 15));
+        Organization.Text = session.OrganizationName ?? (Org ? "Организация" : session.Role);
+        Profile.Children.Add(Space(IconButton("Обновить", "RefreshCw", () => Navigate(page)), right: 12));
+        var bell = IconButton("Уведомления", "Bell", Notifications);
+        if (HasNotifications)
+        {
+            if (bell.Content is Viewbox icon) Motion.Ring(icon);
+            bell.Background = Paint("MintDark");
+        }
+        Profile.Children.Add(Space(bell, right: 20));
+        var account = Pair(session.FullName, Org ? "Администратор" : session.Role);
+        account.MaxWidth = 240;
+        Profile.Children.Add(Horizontal(Space(Avatar(session.FullName, 0), right: 10), account));
+        Profile.Children.Add(Space(IconButton("Выйти", "LogOut", () => { Logout(); return Task.CompletedTask; }), left: 12));
 
         Heading.Text = page switch
         {
@@ -133,16 +187,15 @@ public partial class MainWindow : Window
             "Тесты" or "Отклики" or "Резюме" when !Org => "Мои " + page.ToLower(),
             _ => page
         };
-        var date = DateTime.Today.ToString("dddd, d MMMM yyyy");
-        Subtitle.Text = char.ToUpper(date[0]) + date[1..];
-        Subtitle.Visibility = page == "Обзор" ? Visibility.Visible : Visibility.Collapsed;
-        Actions.Children.Add(Space(IconButton("Обновить", "RefreshCw", () => Navigate(page)), right: 10));
-        var bell = IconButton("Уведомления", "Bell", Notifications);
-        if (HasNotifications) bell.Background = Paint("LightBlue");
-        Actions.Children.Add(bell);
+        if (page == "Обзор")
+        {
+            var date = DateTime.Today.ToString("dddd, d MMMM yyyy");
+            Actions.Children.Add(Horizontal(Glyph("CalendarDays", "Mint"),
+                Space(Text(char.ToUpper(date[0]) + date[1..], 16, "Ink"), left: 9)));
+        }
         Button? create = page switch
         {
-            "Вакансии" or "Обзор" when Org => Command("Создать вакансию", () => VacancyEditor(this), "Plus", true),
+            "Вакансии" when Org => Command("Создать вакансию", () => VacancyEditor(this), "Plus", true),
             "Резюме" when Candidate => Command("Создать резюме", () => ResumeEditor(this), "Plus", true),
             "Тесты" when Org => Command("Создать тест", () => TestEditor(this), "Plus", true),
             _ => null
@@ -155,6 +208,8 @@ public partial class MainWindow : Window
             "ИИ-помощник" => Assistant(),
             _ => ListPage()
         };
+        Motion.Reveal(Heading, dy: 0, dx: -10);
+        if (page != "Обзор") Motion.Reveal(PageBody);
     }
 
     private async Task Notifications()

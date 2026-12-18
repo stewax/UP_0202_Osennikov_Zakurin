@@ -23,9 +23,9 @@ public partial class MainWindow
         var title = Org ? NameOf(app) : app.Vacancy?.Title ?? "";
         var subtitle = Org ? app.Vacancy?.Title : app.AppliedAt?.ToString("dd.MM.yyyy");
         var identity = Columns((44, Space(Avatar(title, app.CandidateId + 4), right: 8)),
-            (-1, Space(Text(title, 14, "Ink", true), right: 7)));
-        return Row(title, Columns((-1, identity), (-1, Space(Text(subtitle, 13, "#526078"), right: 9)),
-            (126, Badge(app.Status)), (16, Glyph("ChevronRight", "Muted", 14))), () => ApplicationDetails(owner, app));
+            (-1, Space(Text(title, 15, "Ink", true), right: 7)));
+        return Row(title, Columns((-1, identity), (-1, Space(Text(subtitle, 15, "Ink"), right: 9)),
+            (141, Badge(app.Status)), (16, Glyph("ChevronRight", "Muted", 14))), () => ApplicationDetails(owner, app));
     }
 
     private static string Conditions(Vacancy v) =>
@@ -41,14 +41,16 @@ public partial class MainWindow
             var s when s.Contains("физик") => "Atom",
             _ => "BookOpen"
         };
-        var tone = (int)((v.VacancyId - 1) % 6);
         UIElement info = Org ? Badge(v.Status)
             : data.Applications.Any(a => a.VacancyId == v.VacancyId)
                 ? Badge("Отклик отправлен")
-                : Text("Подробнее", 13, "Blue", true);
-        return Row(v.Title, Columns((50, Space(Tile(Glyph(glyph, Colors[tone]), Tints[tone]), right: 12)),
-            (-1, Pair(v.Title, Conditions(v))), (0, info), (24, Space(Glyph("ChevronRight", "Muted", 14), 10))),
-            () => VacancyDetails(v));
+                : Text("Подробнее", 13, "Mint", true);
+        var compact = page == "Обзор";
+        FrameworkElement title = compact ? Text(v.Title, 15, "Ink", true) : Pair(v.Title, Conditions(v));
+        var row = Columns((50, Space(Tile(Glyph(glyph, "Mint"), "Raised", 38, true), right: 12)),
+            (-1, Space(title, right: 10)), (0, info),
+            (0, compact ? new Border() : Space(Glyph("ChevronRight", "Muted", 14), 10)));
+        return Row(v.Title, row, () => VacancyDetails(v));
     }
 
     private Button MeetingRow(Interview meeting, Window owner, bool compact = false)
@@ -58,13 +60,17 @@ public partial class MainWindow
         var person = Pair(Org ? NameOf(a) : a.Vacancy?.Title, Org ? a.Vacancy?.Title : meeting.Location ?? "Онлайн");
         var accent = new Border
         {
-            BorderBrush = Paint(Accents[meeting.InterviewId % 6]), BorderThickness = new Thickness(3, 0, 0, 0),
+            BorderBrush = Paint("Line"), BorderThickness = new Thickness(1, 0, 0, 0),
             Padding = new Thickness(10, 0, 0, 0), Child = person
         };
         var remote = !string.IsNullOrWhiteSpace(meeting.MeetingUrl) || meeting.Location == "Онлайн";
-        return Row(Caption(a), Columns((compact ? 54 : 135, Text(date.ToString(compact ? "HH:mm" : "dd.MM.yyyy  HH:mm"), 14, "Ink", true)),
-            (-1, accent), (0, compact ? new Border() : Badge(meeting.Status)),
-            (30, Space(Glyph(remote ? "Video" : "MapPin", "Muted", 17), left: 10))), () => MeetingEditor(owner, meeting));
+        var icon = Glyph(remote ? "Video" : "MapPin", "Mint", 17);
+        var body = compact
+            ? Columns((48, Space(Tile(icon, "Raised", 34, true), right: 14)),
+                (65, Text(date.ToString("HH:mm"), 16, "Ink", true)), (-1, accent))
+            : Columns((135, Text(date.ToString("dd.MM.yyyy  HH:mm"), 14, "Ink", true)),
+                (-1, accent), (0, Badge(meeting.Status)), (30, Space(icon, left: 10)));
+        return Row(Caption(a), body, () => MeetingEditor(owner, meeting));
     }
 
     private Button AttemptRow(Attempt attempt, Window owner)
@@ -72,7 +78,7 @@ public partial class MainWindow
         var app = FindApp(attempt.ApplicationId);
         var description = Org ? Caption(app) : app.Vacancy?.Title;
         var completed = attempt.CompletedAt != null;
-        return Row(attempt.Test.TestTitle, Columns((34, Space(Glyph("ClipboardCheck", "Blue"), right: 12)),
+        return Row(attempt.Test.TestTitle, Columns((34, Space(Glyph("ClipboardCheck", "Mint"), right: 12)),
             (-1, Pair(attempt.Test.TestTitle, description)), (0, Space(Text(completed ? $"{attempt.Score:0.##}%" : ""), right: 9)),
             (0, Badge(!completed && ClosedApplication(app) ? "Закрыта" : attempt.ResultStatus))), () =>
         {
@@ -116,7 +122,7 @@ public partial class MainWindow
                     (-1, Pair(r.ResumeTitle, $"{NameOf(r)} · {r.CreatedAt:dd.MM.yyyy}")), (0, Glyph("ChevronRight", "Muted", 14))),
                     () => ResumeDetails(this, r))),
                 _ when Org => data.Tests.Where(t => Match(t.TestTitle)).Select(t =>
-                    Row(t.TestTitle, Columns((40, Space(Glyph("ClipboardList", "Blue"), right: 15)),
+                    Row(t.TestTitle, Columns((40, Space(Glyph("ClipboardList", "Mint"), right: 15)),
                     (-1, Pair(t.TestTitle, $"Проходной балл · {t.PassingScore ?? 60:0.##}%")), (0, Glyph("ChevronRight", "Muted", 14))),
                     () => TestDetails(t))),
                 _ => data.Attempts.Where(t => Match(t.Test.TestTitle)).Select(t => AttemptRow(t, this))

@@ -1,11 +1,26 @@
 using System.Windows.Automation;
-using System.Windows.Input;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
 using System.Windows.Shapes;
 
 namespace TeacherHiring.Wpf;
 
 internal static class Controls
 {
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr handle, int attribute, ref int value, int size);
+
+    internal static void UseDarkCaption(Window window)
+    {
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041) || SystemParameters.HighContrast) return;
+        window.SourceInitialized += (_, _) =>
+        {
+            const int immersiveDarkMode = 20;
+            int enabled = 1;
+            DwmSetWindowAttribute(new WindowInteropHelper(window).Handle, immersiveDarkMode, ref enabled, sizeof(int));
+        };
+    }
+
     internal static Brush Paint(string value) =>
         System.Windows.Application.Current.TryFindResource(value) as Brush ??
         (Brush)new BrushConverter().ConvertFromString(value)!;
@@ -13,7 +28,7 @@ internal static class Controls
     internal static TextBlock Text(string? text, double size = 14, string color = "Ink", bool bold = false) => new()
     {
         Text = text ?? "", FontSize = size, Foreground = Paint(color),
-        FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
+        FontWeight = bold ? (size >= 20 ? FontWeights.ExtraBold : FontWeights.SemiBold) : FontWeights.Normal,
         TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center
     };
 
@@ -64,14 +79,14 @@ internal static class Controls
         }
     };
 
-    internal static Border Card(UIElement content, double padding = 20, string background = "White") => new()
+    internal static Border Card(UIElement content, double padding = 20, string background = "Panel") => new Surface()
     {
-        Background = Paint(background), BorderBrush = Paint("Line"), BorderThickness = new Thickness(1),
-        CornerRadius = new CornerRadius(15), Padding = new Thickness(padding), Child = content,
+        Background = Paint(background),
+        CornerRadius = new CornerRadius(24), Padding = new Thickness(Math.Max(6, padding)), Child = content,
         VerticalAlignment = VerticalAlignment.Top
     };
 
-    internal static Border Tile(UIElement content, string color, double size = 38, bool circle = false) => new()
+    internal static Border Tile(UIElement content, string color, double size = 38, bool circle = false) => new Surface()
     {
         Background = Paint(color), Width = size, Height = size, Child = content,
         VerticalAlignment = VerticalAlignment.Center, CornerRadius = new CornerRadius(circle ? size : 10)
@@ -84,6 +99,8 @@ internal static class Controls
             Background = Paint(background), Content = content, Padding = new Thickness(0),
             HorizontalContentAlignment = HorizontalAlignment.Stretch, FontWeight = FontWeights.Normal
         };
+        if (background == "Transparent")
+            button.SetResourceReference(FrameworkElement.StyleProperty, "Flat");
         AutomationProperties.SetName(button, name);
         button.Click += async (_, _) =>
         {
@@ -104,13 +121,13 @@ internal static class Controls
 
     internal static Button ActionButton(string name, Func<Task> action, string? icon = null, bool primary = false, bool plain = false)
     {
-        var color = primary ? "White" : plain ? "Muted" : "Blue";
+        var color = primary ? "OnMint" : plain ? "Muted" : "Mint";
         var body = Horizontal();
         if (icon != null) body.Children.Add(Space(Glyph(icon, color, 17), right: 9));
-        body.Children.Add(Text(name, 14, color, true));
-        var button = Clickable(body, name, action, primary ? "Blue" : plain ? "Transparent" : "LightBlue");
+        body.Children.Add(Text(name, primary ? 16 : 14, color, true));
+        var button = Clickable(body, name, action, primary ? "Mint" : plain ? "Transparent" : "Raised");
         button.HorizontalContentAlignment = HorizontalAlignment.Center;
-        button.Padding = new Thickness(plain ? 8 : 15, 10, plain ? 8 : 15, 10);
+        button.Padding = new Thickness(plain ? 8 : 19, 11, plain ? 8 : 19, 11);
         return button;
     }
 
@@ -119,11 +136,15 @@ internal static class Controls
 
     internal static Button IconButton(string name, string icon, Func<Task> handler)
     {
-        var button = Clickable(Glyph(icon, "Ink", 18), name, handler, "White");
+        var glyph = Glyph(icon, "Mint", 18);
+        var button = Clickable(glyph, name, () =>
+        {
+            if (icon == "RefreshCw") Motion.Spin(glyph);
+            return handler();
+        }, "Raised");
         button.ToolTip = name;
         button.Padding = new Thickness(10);
-        button.BorderThickness = new Thickness(1);
-        button.BorderBrush = Paint("Line");
+        button.Width = button.Height = 40;
         return button;
     }
 
@@ -182,6 +203,7 @@ internal sealed class Editor : Window
 
     public Editor(Window owner, string title)
     {
+        UseDarkCaption(this);
         Owner = owner;
         Title = title;
         Width = 590;
@@ -190,10 +212,12 @@ internal sealed class Editor : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         SizeToContent = SizeToContent.Height;
         FontFamily = owner.FontFamily;
+        UseLayoutRounding = true;
         FontSize = 14;
         Language = owner.Language;
-        Background = Brushes.White;
-        var dock = new DockPanel { Margin = new Thickness(25, 18, 25, 22) };
+        Background = Paint("Page");
+        Foreground = Paint("Ink");
+        var dock = new DockPanel { Margin = new Thickness(8, 1, 6, 6) };
         var heading = Space(Text(title, 22, "Ink", true), bottom: 10);
         DockPanel.SetDock(heading, Dock.Top);
         dock.Children.Add(heading);
@@ -205,7 +229,10 @@ internal sealed class Editor : Window
             Content = Body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Padding = new Thickness(0, 0, 8, 0)
         });
-        Content = dock;
+        var panel = Space(Card(dock, 16), 12, 12, 12, 17);
+        panel.VerticalAlignment = VerticalAlignment.Stretch;
+        Content = new Grid { Background = Background, Children = { panel } };
+        Loaded += (_, _) => Motion.Reveal(panel);
         var close = Command("Закрыть", Close, plain: true);
         close.IsCancel = true;
         Footer.Children.Add(close);

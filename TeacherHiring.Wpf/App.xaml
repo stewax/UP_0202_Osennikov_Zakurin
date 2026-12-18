@@ -5,77 +5,8 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Icons.xaml"/>
+                <ResourceDictionary Source="DarkMint.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-            <SolidColorBrush x:Key="Ink" Color="#17223C"/>
-            <SolidColorBrush x:Key="Muted" Color="#6C7890"/>
-            <SolidColorBrush x:Key="Line" Color="#E3E8F1"/>
-            <SolidColorBrush x:Key="Blue" Color="#365EF4"/>
-            <SolidColorBrush x:Key="LightBlue" Color="#EDF2FF"/>
-            <Style TargetType="Button">
-                <Setter Property="Background" Value="{StaticResource LightBlue}"/>
-                <Setter Property="Foreground" Value="{StaticResource Blue}"/>
-                <Setter Property="Padding" Value="15,10"/>
-                <Setter Property="FontWeight" Value="SemiBold"/>
-                <Setter Property="Cursor" Value="Hand"/>
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                            <Grid>
-                                <Border Background="{TemplateBinding Background}" CornerRadius="9"
-                                        BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
-                                    <ContentPresenter Margin="{TemplateBinding Padding}"
-                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="Center" RecognizesAccessKey="True"/>
-                                </Border>
-                                <Border x:Name="Hover" CornerRadius="9" IsHitTestVisible="False"/>
-                            </Grid>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Hover" Property="Background" Value="#12355DF5"/>
-                                </Trigger>
-                                <Trigger Property="IsPressed" Value="True">
-                                    <Setter TargetName="Hover" Property="Background" Value="#221A3390"/>
-                                </Trigger>
-                                <Trigger Property="IsEnabled" Value="False">
-                                    <Setter Property="Opacity" Value=".58"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-                <Setter Property="BorderThickness" Value="0"/>
-            </Style>
-            <Style x:Key="Input" TargetType="Control">
-                <Setter Property="Padding" Value="11,8"/>
-                <Setter Property="Background" Value="White"/>
-                <Setter Property="BorderBrush" Value="#D4DCE9"/>
-                <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-                <Setter Property="BorderThickness" Value="1"/>
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="Control">
-                            <Border x:Name="Box" CornerRadius="8" BorderThickness="{TemplateBinding BorderThickness}"
-                                    BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
-                                <ScrollViewer x:Name="PART_ContentHost"/>
-                            </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsKeyboardFocused" Value="True">
-                                    <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Blue}"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-            <Style TargetType="TextBox" BasedOn="{StaticResource Input}"/>
-            <Style TargetType="PasswordBox" BasedOn="{StaticResource Input}"/>
-            <Style TargetType="ComboBox">
-                <Setter Property="Padding" Value="10,8"/>
-                <Setter Property="Background" Value="White"/>
-                <Setter Property="BorderBrush" Value="#D4DCE9"/>
-                <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-                <Setter Property="MinHeight" Value="38"/>
-            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
